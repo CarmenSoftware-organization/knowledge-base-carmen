@@ -24,7 +24,7 @@ weight: 3
 - ผู้ใช้งานต้องได้รับสิทธิ์การเข้าถึงเมนู **Carmen AI** และโมดูล **General Ledgers** และ **Journal Voucher** ได้
 - การ upload เอกสาร 1 ครั้ง คือการบันทึกใบกำกับภาษีต่อ 1 ใบ
 - ต้องเตรียมไฟล์สแกนหรือรูปถ่ายใบเสร็จรับเงิน/ใบกำกับภาษีค่าธรรมเนียมบัตรเครดิตจากธนาคาร
-- รองรับไฟล์ประเภท **JPG, PNG, PDF** ขนาดไม่เกิน **28 MB**
+- รองรับไฟล์ประเภท **JPG, PNG, PDF** 	ขนาดไม่เกิน **5 MB** ต่อไฟล์
 
 ## 3. ขั้นตอนการทำงานอย่างละเอียด (Step-by-Step)
 
@@ -76,11 +76,11 @@ weight: 3
 ![Accounting Review screen](./gl-jv-ai-credit-card-commission-assets/05-accounting-review.png)
 
 3. หากระบบแสดงแถบคำเตือนสีส้มว่า **A Missing account mapping for: บัตรเครดิต/เดบิต** และมีแถวผังบัญชีแสดงสถานะสีแดงว่า **MISSING** ให้ผู้ใช้งานทำการจับคู่ผังบัญชีก่อน โดยคลิกปุ่ม **Edit Mapping** หรือปุ่ม **Mapping Settings**
-4. หน้าต่าง **Account Mapping Configuration** จะเปิดขึ้นมา ให้ดำเนินการดังนี้
+4. หน้า Account Mapping Configuration เปิดในแท็บใหม่ กด Save & Close แล้วกลับมาที่แท็บเดิม ให้ดำเนินการดังนี้
    - ข้อมูล mapping จะถูกเก็บแยกกันตาม **Bank**
    - Field ที่สามารถปรับแก้ไขได้
      - **File Prefix**: สามารถกำหนด Prefix ที่ต้องการบันทึกในระบบได้
-     - **Description**: ให้พิมพ์รายละเอียดเอกสาร เช่น `Credit Card Commission` แล้วระบบจะนำวันที่ของเอกสารมาต่อท้ายให้
+     - **Description**: ให้พิมพ์รายละเอียดเอกสาร เช่น `Credit Card Commission` แล้วผู้ใช้เลือกเองว่าจะต่อท้ายด้วย Document date, Tax invoice no. หรือ Bank name และมีช่อง File Source เพิ่มเข้ามา
    - **Company Information** ใช้สำหรับการบันทึกข้อมูลของเอกสารใบกำกับภาษีซื้อ ระบบจะอ่านข้อมูลจากเอกสารมาใส่ให้ แต่สามารถแก้ไขให้ถูกต้องได้
      - **Company Name**
      - **Tax ID**
@@ -93,15 +93,15 @@ weight: 3
 
 ![Account Mapping Configuration](./gl-jv-ai-credit-card-commission-assets/06-account-mapping-configuration.png)
 
-6. รายการ **Credit - Account Receivable [Click to Map]** จะมีแถบแจ้งเตือนสีแดงว่า **Required for this scan** ให้คลิกที่ปุ่มนั้น
-7. ป๊อปอัปย่อย **Select Payment Types for Account Receivable** จะปรากฏขึ้นมา
+6. รายการ **Credit · Account Receivable / Bank (กดที่ชื่อแถว)** จะมีแถบแจ้งเตือนสีแดงว่า **Required for this scan** ให้คลิกที่ปุ่มนั้น
+7. หน้าต่าง **Map payment types** จะปรากฏขึ้นมา
    - คลิกเลือกหรือพิมพ์ค้นหาแผนกที่ช่องแผนก (**Department Code**) เช่น พิมพ์ค้นหาและระบุแผนก `GEN`
    - คลิกเลือกหรือพิมพ์ค้นหารหัสบัญชีที่ช่องรหัสบัญชี (**Account Code**) เช่น พิมพ์คำว่า `visa` แล้วเลือกรหัสบัญชีลูกหนี้บัตรเครดิต `1021004 A/R - Visa Card`
    - เมื่อระบุข้อมูลครบถ้วนแล้ว ให้คลิกปุ่ม **OK**
 
 ![Select Payment Types for Account Receivable](./gl-jv-ai-credit-card-commission-assets/07-select-payment-types-account-receivable.png)
 
-8. หลังจากปุ่มสถานะสีแดงเปลี่ยนเป็นสถานะสีน้ำเงินพร้อมข้อความ **All 1 items mapped. Ready for JV** ให้ตรวจสอบและคลิกปุ่ม **Save & Close** ที่ด้านล่าง
+8. หลังจากปุ่มสถานะสีแดงเปลี่ยนเป็นสถานะสีน้ำเงินพร้อมข้อความ **All 1 items mapped.** ให้ตรวจสอบและคลิกปุ่ม **Save & Close** ที่ด้านล่าง
 
 ### ขั้นตอนที่ 4: การบันทึกและส่งข้อมูลเอกสาร Journal Voucher (JV)
 
@@ -152,7 +152,7 @@ weight: 3
 
 ### Q: ระบบ AI OCR รองรับรูปแบบไฟล์เอกสารชนิดใดบ้าง และจำกัดขนาดเท่าใด?
 
-A: รองรับรูปแบบรูปภาพ เช่น `.png`, `.jpg` รวมถึงเอกสารประเภท `.pdf` ขนาดไฟล์สูงสุดต่อการประมวลผลหนึ่งครั้งต้องไม่เกิน **28 MB**
+A: รองรับรูปแบบรูปภาพ เช่น `.png`, `.jpg` รวมถึงเอกสารประเภท `.pdf` ขนาดไฟล์สูงสุดต่อการประมวลผลหนึ่งครั้งต้อง	ไม่เกิน **5 MB** ต่อไฟล์
 
 ### Q: หากลงรายละเอียดสมุดรายวัน (JV) ผิดพลาด สามารถตามแก้ไขในภายหลังได้หรือไม่?
 
