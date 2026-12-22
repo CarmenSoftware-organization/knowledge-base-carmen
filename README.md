@@ -62,7 +62,7 @@ curl http://localhost:8080/health        # Go backend
 # Backend (Go)
 cd backend && go mod download && cp .env.example .env && make run
 
-# Frontend (Next.js) — รันแยก (deploy บน Vercel)
+# Frontend (Next.js) — รันแยก (production อยู่บน GCP Cloud Run)
 cd frontend-next && npm install && npm run dev
 ```
 
@@ -72,11 +72,15 @@ cd frontend-next && npm install && npm run dev
 
 | บริการ | Platform | วิธี |
 |--------|----------|------|
-| **Backend** (Go) | Render | `render.yaml` Blueprint — `carmen-backend` + `carmen-db` |
-| **Frontend** (Next.js) | Vercel | เชื่อมต่อ repo + ตั้ง Root Directory = `frontend-next` |
+| **Backend** (Go) | GCP Cloud Run | image จาก `backend/Dockerfile` |
+| **Frontend** (Next.js) | GCP Cloud Run | image จาก `frontend-next/Dockerfile` |
+| **Database** | Cloud SQL for PostgreSQL | เปิด extension `vector` และ `pgcrypto` |
 
-Backend: หลัง push เปิด Render Blueprint แล้วตั้งค่า secret env ที่ `sync: false`  
-Frontend: ตั้ง `NEXT_PUBLIC_API_BASE` = URL ของ Go backend บน Vercel
+- Backend: ตั้ง `DB_*` ให้ชี้ Cloud SQL, เก็บ secret ใน Secret Manager และตั้ง `CORS_ORIGINS` เป็น URL ของ frontend
+- Frontend: ตั้ง `NEXT_PUBLIC_API_BASE` = URL ของ Go backend บน Cloud Run ผ่าน `--build-arg` (ค่านี้ถูกฝังตอน build และค่าเริ่มต้นใน `Dockerfile` ยังเป็น URL ของ Render)
+- ยังต้องเพิ่ม: config ของ Cloud Build (`.cloudbuild/`) และ branch `prod`
+
+> `render.yaml`, `frontend-next/vercel.json` และ `.github/workflows/keepalive-backend.yml` เป็นของ hosting เดิม (Render/Vercel) ให้ลบเมื่อย้ายมา GCP เสร็จ
 
 ## Workflow อัปเดตข้อมูลความรู้
 

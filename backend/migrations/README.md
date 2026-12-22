@@ -55,14 +55,10 @@ DB ใหม่รันไฟล์เดียว (idempotent, รันซ้
 
 ---
 
-## Render (Production)
+## GCP (Production)
 
-- **ไม่แนะนำ** ใช้ `preDeployCommand: ./server migrate` แบบรันทุกครั้งที่ deploy — `0001_init_schema.sql` มี PL/pgSQL (`DO $$`) ที่ binary แยกด้วย `;` ไม่ปลอดภัย (entrypoint รัน `0001` ผ่าน `psql` อยู่แล้ว)
-- รัน migration **ครั้งแรก** ผ่าน **Render Shell** ของ service `carmen-backend` หรือใช้ **PSQL** จากหน้า Database (เมนู Connect) แล้วรัน `0001_init_schema.sql`
-- ตั้งค่า LLM env (`LLM_API_KEY`/`LLM_API_BASE`/`LLM_CHAT_MODEL`/`LLM_INTENT_MODEL`) บน `carmen-backend` ใน Dashboard แล้ว redeploy — ดูคอมเมนต์ใน `render.yaml` (chat ทำงาน native ใน Go backend ไม่มี service Python แยกแล้ว)
-
-## Vercel (Frontend)
-
-- Root Directory: `frontend-next`
-- ตั้ง `NEXT_PUBLIC_API_BASE` = URL ของ Go backend บน Render (`https://carmen-backend-4o9h.onrender.com` — ให้ตรงกับที่ browser เรียก)
-- โปรเจกต์มี `frontend-next/vercel.json` ตั้ง region **Singapore (`sin1`)**
+- ฐานข้อมูลเป็น **Cloud SQL for PostgreSQL** ต้องเปิด extension `vector` และ `pgcrypto` ได้
+- รัน migration **ครั้งแรก** ด้วย `psql` ผ่าน Cloud SQL Auth Proxy แล้วรัน `0001_init_schema.sql`
+- **ไม่แนะนำ** ให้รัน `./server migrate` ทุกครั้งที่ deploy — `0001_init_schema.sql` มี PL/pgSQL (`DO $$`) ที่ binary แยกด้วย `;` ไม่ปลอดภัย (entrypoint รัน `0001` ผ่าน `psql` อยู่แล้ว)
+- ตั้งค่า LLM env (`LLM_API_KEY`/`LLM_API_BASE`/`LLM_CHAT_MODEL`/`LLM_INTENT_MODEL`) บน Cloud Run service ของ backend โดยเก็บ key ใน Secret Manager (chat ทำงาน native ใน Go backend ไม่มี service Python แยกแล้ว)
+- Frontend: ตั้ง `NEXT_PUBLIC_API_BASE` = URL ของ Go backend บน Cloud Run ตอน build — ให้ตรงกับที่ browser เรียก
