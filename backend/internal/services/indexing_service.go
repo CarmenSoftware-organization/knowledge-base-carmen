@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -122,7 +123,7 @@ RETURNING id`
 	}
 
 	cfg := config.AppConfig.Git
-	for i, chunkText := range chunkContent(content.Content, cfg.ChunkSize, cfg.ChunkOverlap) {
+	for i, chunkText := range chunkContent(stripEmbeddedImages(content.Content), cfg.ChunkSize, cfg.ChunkOverlap) {
 		if strings.TrimSpace(chunkText) == "" {
 			continue
 		}
@@ -208,6 +209,15 @@ LIMIT 1
 		}
 	}
 	return utils.CurrentEmbeddingDim(), nil
+}
+
+// embeddedImageRe matches a base64 image: a whole markdown image (alt text captured) or a bare data URI.
+var embeddedImageRe = regexp.MustCompile(`!\[([^\]]*)\]\(data:image/[^)]*\)|data:image/[\w.+-]+;base64,[A-Za-z0-9+/=]+`)
+
+// stripEmbeddedImages drops base64 image data, which would otherwise become chunks of noise, and
+// keeps the alt text. Links to image files stay: the chatbot resolves them from the chunks.
+func stripEmbeddedImages(text string) string {
+	return embeddedImageRe.ReplaceAllString(text, "$1")
 }
 
 // chunkContent splits text into overlapping rune chunks, snapping chunk ends to newlines where possible.
