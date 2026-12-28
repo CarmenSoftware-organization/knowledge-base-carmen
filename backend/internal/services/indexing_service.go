@@ -68,7 +68,37 @@ func (s *IndexingService) IndexAll(ctx context.Context, bu string) error {
 			count++
 		}
 	}
+	if err := s.pruneDeleted(bu, entries); err != nil {
+		log.Printf("[indexing] prune %s: %v", bu, err)
+	}
 	s.logService.Log(bu, "system", "เสร็จสิ้นดึงข้อมูล", "system", map[string]interface{}{"status": "completed", "files": count}, "")
+	return nil
+}
+
+// pruneDeleted removes the BU's wiki documents (chunks cascade) whose file is no longer in entries.
+// An empty list deletes nothing: it more likely means unreadable content than a BU with no pages.
+func (s *IndexingService) pruneDeleted(bu string, entries []WikiEntry) error {
+	if len(entries) == 0 {
+		return nil
+	}
+	buID, err := database.BUIDForSlug(bu)
+	if err != nil {
+		return fmt.Errorf("resolve bu id: %w", err)
+	}
+	if buID == uuid.Nil {
+		return fmt.Errorf("unknown bu: %q", bu)
+	}
+	paths := make([]string, len(entries))
+	for i, e := range entries {
+		paths[i] = e.Path
+	}
+	res := database.DB.Exec(`DELETE FROM public.documents WHERE bu_id = ? AND source = 'wiki' AND path NOT IN ?`, buID, paths)
+	if res.Error != nil {
+		return fmt.Errorf("delete documents: %w", res.Error)
+	}
+	if res.RowsAffected > 0 {
+		log.Printf("[indexing] %s: removed %d deleted page(s) from the index", bu, res.RowsAffected)
+	}
 	return nil
 }
 
